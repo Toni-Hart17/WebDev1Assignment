@@ -1,0 +1,185 @@
+/* =========================
+   PATIENT REGISTRATION SYSTEM
+   BLUE THEME STYLESHEET
+   ========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #fcf6f4;
+    color: black;
+    line-height: 1.6;
+}
+
+/* Header */
+header {
+    background-color: #011739;
+    color: white;
+    text-align: center;
+    padding: 20px;
+}
+
+header h1 {
+    margin-bottom: 5px;
+}
+
+/* Navigation */
+nav {
+    background-color: #084298;
+    padding: 10px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 0 15px;
+    font-weight: bold;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+/* Main Content */
+main {
+    max-width: 1400px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+/* Form Container */
+.form-container {
+    width: 75%;
+    max-width: 1000px;
+    margin: 0 auto 30px auto;
+
+    background:
+    linear-gradient(
+        rgba(255, 255, 255, 0.50),
+        rgba(255, 255, 255, 0.50)
+    ),
+    url('../assets/Patient-Registration-Background.jpg');
+    
+    background-size: cover;
+    background-position: center;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.form-container h2 {
+    color: #042250;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Form Elements */
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    margin-top: 12px;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+input,
+select,
+textarea {
+    padding: 10px;
+    border: 1px solid #b6d4fe;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #0d6efd;
+    box-shadow: 0 0 5px rgba(13, 110, 253, 0.3);
+}
+
+/* Buttons */
+button {
+    background-color: #042250;
+    color: white;
+    border: none;
+    padding: 12px;
+    margin-top: 20px;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #162d87;
+}
+
+/* Patient Information Card */
+.patient-card {
+    background-color: #ffffff;
+    border-left: 5px solid #268179;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 5px;
+}
+
+/* Tables */
+.patient-table-container {
+    width: 100%;
+    max-width: 1250px;
+    margin: 30px auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+thead th {
+    border: 1px solid #011739;
+    background-color: #268179;
+    color: white;
+    padding: 12px;
+}
+
+tbody td {
+    border: 1px solid #011739;
+    background-color: white;
+    padding: 12px;
+}
+
+tr:nth-child(even) {
+    background-color: white;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 15px;
+    background-color: #084298;
+    color: white;
+    margin-top: 30px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    main {
+        width: 95%;
+    }
+
+    nav a {
+        display: block;
+        margin: 10px 0;
+    }
+}
