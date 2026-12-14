@@ -185,6 +185,7 @@ function displayPatients() {
                 <td>${patient.sex}</td>
                 <td>${patient.mobile}</td>
                 <td>${patient.email}</td>
+                <td>${patient.healthInformation}</td>
                 <td>${patient.bmi}</td>
                 <td>${patient.bmiCategory}</td>
             </tr>
