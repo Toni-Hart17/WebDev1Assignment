@@ -1,4 +1,4 @@
-alert("JavaScript is connected!");
+//alert("JavaScript is connected!");
 
 // Array to store patient records
 const patients = [];
@@ -159,6 +159,8 @@ function addPatient(patientData) {
 
     patients.push(patientData);
 
+    savePatientsToLocalStorage();
+
     displayPatients();
 
     console.log("Patient added successfully.");
@@ -215,17 +217,38 @@ document.getElementById("patientForm").addEventListener("submit", function(event
     this.reset();
 });
 
-// Example patient
-addPatient({
-    firstName: "Wednesday",
-    lastName: "Adams",
-    dateOfBirth: "2000-06-04",
-    height: 180,
-    weight: 75,
-    sex: "Female",
-    mobile: "07712345678",
-    email: "w.adams@example.com",
-    healthInformation: "N/A"
-});
+//Save Patients to localStorage
+function savePatientsToLocalStorage() {
+    localStorage.setItem("patients", JSON.stringify(patients));
+}
+
+//load Patients from localStorage
+function loadPatientsFromLocalStorage() {
+    const storedPatients = localStorage.getItem("patients");
+    if (storedPatients) {
+
+        const loadedPatients = JSON.parse(storedPatients);
+
+    patients.push(...loadedPatients);
+    }
+    displayPatients();
+
+}
+
+//load saved patient records
+loadPatientsFromLocalStorage();
+
+// Example patient - remove after testing local storage functionality
+//addPatient({
+//   firstName: "Wednesday",
+//    lastName: "Adams",
+//    dateOfBirth: "2000-06-04",
+//    height: 180,
+//    weight: 75,
+//    sex: "Female",
+//    mobile: "07712345678",
+//    email: "w.adams@example.com",
+//    healthInformation: "N/A"
+//});
 
 console.log(patients);
