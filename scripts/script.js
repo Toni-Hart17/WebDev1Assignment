@@ -201,6 +201,82 @@ function displayPatients() {
         `;
     });
 }
+
+// Search patient records
+function searchPatients() {
+
+    const searchValue =
+        document.getElementById("searchInput")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const tableBody =
+        document.getElementById("patientTableBody");
+
+    tableBody.innerHTML = "";
+
+    const matchingPatients =
+        patients.filter(patient =>
+
+            patient.patientID.toLowerCase().includes(searchValue) ||
+
+            patient.firstName.toLowerCase().includes(searchValue) ||
+
+            patient.lastName.toLowerCase().includes(searchValue)
+
+        );
+
+    if (matchingPatients.length === 0) {
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="13">
+                    No matching patient records found.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    matchingPatients.forEach(patient => {
+
+        tableBody.innerHTML += `
+        <tr>
+            <td>${patient.patientID}</td>
+            <td>${patient.firstName}</td>
+            <td>${patient.lastName}</td>
+            <td>${formatUKDate(patient.dateOfBirth)}</td>
+            <td>${patient.height} cm</td>
+            <td>${patient.weight} kg</td>
+            <td>${patient.sex}</td>
+            <td>${patient.mobile}</td>
+            <td>${patient.email}</td>
+            <td>${patient.healthInformation}</td>
+            <td>${patient.bmi}</td>
+            <td>${patient.bmiCategory}</td>
+            <td>
+                <button onclick="editPatient('${patient.patientID}')">
+                    Edit
+                </button>
+
+                <button onclick="deletePatient('${patient.patientID}')">
+                    Delete
+                </button>
+            </td>
+        </tr>
+        `;
+    });
+}
+
+//function to clear search results and display all patients
+function showAllPatients() {
+
+    document.getElementById("searchInput").value = "";  
+    displayPatients();
+}
+
 //Function to edit patient record
 function editPatient(patientID) {
 

@@ -133,6 +133,21 @@ button:hover {
     border-radius: 5px;
 }
 
+/*Search Container*/
+.search-container {
+    margin: 20px auto;
+    text-align: center;
+}
+
+.search-container input {
+    width: 500px;
+    padding: 10px;
+}
+
+search-container button {
+    margin-left: 5px;
+}
+
 /* Tables */
 .patient-table-container {
     width: 100%;
