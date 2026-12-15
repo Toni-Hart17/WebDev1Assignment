@@ -10,6 +10,9 @@ function generatePatientID() {
     return "P" + String(patientCounter++).padStart(4, "0");
 }
 
+// Variable to track the patient being edited
+let editingPatientID = null; 
+
 // Calculate age from date of birth
 function calculateAge(dateOfBirth) {
 
@@ -190,11 +193,78 @@ function displayPatients() {
                 <td>${patient.healthInformation}</td>
                 <td>${patient.bmi}</td>
                 <td>${patient.bmiCategory}</td>
+                <td>
+                    <button onclick="editPatient('${patient.patientID}')">Edit</button>
+                    <button onclick="deletePatient('${patient.patientID}')">Delete</button>
+                </td>
             </tr>
         `;
     });
 }
+//Function to edit patient record
+function editPatient(patientID) {
 
+    // Find the selected patient
+    const patient = patients.find(
+        p => p.patientID === patientID
+    );
+
+    // Stop if patient is not found
+    if (!patient) {
+        alert("Patient not found.");
+        return;
+    }
+
+    // Store ID of patient being edited
+    editingPatientID = patientID;
+
+    // Populate form fields
+    document.getElementById("firstName").value =
+        patient.firstName;
+
+    document.getElementById("lastName").value =
+        patient.lastName;
+
+    document.getElementById("dateOfBirth").value =
+        patient.dateOfBirth;
+
+    document.getElementById("height").value =
+        patient.height;
+
+    document.getElementById("weight").value =
+        patient.weight;
+
+    document.getElementById("sex").value =
+        patient.sex;
+
+    document.getElementById("mobile").value =
+        patient.mobile;
+
+    document.getElementById("email").value =
+        patient.email;
+
+    document.getElementById("healthInformation").value =
+        patient.healthInformation;
+
+    // Change button text
+    document.querySelector(
+        "#patientForm button[type='submit']"
+    ).textContent = "Update Patient Record";
+}
+
+//Function to delete patient record
+function deletePatient(patientID) {
+    if (!confirm("Are you sure you want to delete this patient record?")) {
+        return;
+    }
+    const index = patients.findIndex(p => p.patientID === patientID);
+    if (index !== -1) {
+        patients.splice(index, 1);
+        savePatientsToLocalStorage();
+        displayPatients();
+        alert("Patient record deleted successfully.");
+    }
+}
 // Form submission
 document.getElementById("patientForm").addEventListener("submit", function(event) {
 
@@ -212,10 +282,67 @@ document.getElementById("patientForm").addEventListener("submit", function(event
         healthInformation: document.getElementById("healthInformation").value.trim()
     };
 
-    addPatient(patient);
+    // Update existing patient if in edit mode
+    if (editingPatientID) {
 
-    this.reset();
-});
+        const validation = validatePatient(patient);
+
+        if (validation !== true) {
+          alert(validation);
+          return;
+    }
+
+        const existingPatient =
+            patients.find(
+                p => p.patientID === editingPatientID
+            );
+
+        existingPatient.firstName = patient.firstName;
+        existingPatient.lastName = patient.lastName;
+        existingPatient.dateOfBirth = patient.dateOfBirth;
+        existingPatient.height = patient.height;
+        existingPatient.weight = patient.weight;
+        existingPatient.sex = patient.sex;
+        existingPatient.mobile = patient.mobile;
+        existingPatient.email = patient.email;
+        existingPatient.healthInformation = patient.healthInformation;
+
+        // Recalculate BMI
+        existingPatient.bmi =
+            calculateBMI(
+                patient.weight,
+                patient.height
+            );
+
+        existingPatient.bmiCategory =
+            getBMICategory(
+                existingPatient.bmi
+            );
+
+        savePatientsToLocalStorage();
+
+        displayPatients();
+
+        alert("Patient details updated successfully.");
+
+          this.reset();
+
+        // Exit edit mode
+        editingPatientID = null;
+
+        document.querySelector(
+            "#patientForm button[type='submit']"
+        ).textContent =
+            "Submit Patient Registration";
+
+    } else {
+
+        // Create new patient
+        addPatient(patient);
+
+    }
+
+  });
 
 //Save Patients to localStorage
 function savePatientsToLocalStorage() {
@@ -230,6 +357,9 @@ function loadPatientsFromLocalStorage() {
         const loadedPatients = JSON.parse(storedPatients);
 
     patients.push(...loadedPatients);
+
+//continue patientCounter
+    patientCounter = patients.length + 1; 
     }
     displayPatients();
 
