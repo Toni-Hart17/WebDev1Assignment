@@ -185,6 +185,7 @@ function displayPatients() {
                 <td>${patient.firstName}</td>
                 <td>${patient.lastName}</td>
                 <td>${formatUKDate(patient.dateOfBirth)}</td>
+                <td>${calculateAge(patient.dateOfBirth)}</td>
                 <td>${patient.height} cm</td>
                 <td>${patient.weight} kg</td>
                 <td>${patient.sex}</td>
