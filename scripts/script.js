@@ -167,6 +167,7 @@ function addPatient(patientData) {
     displayPatients();
 
     console.log("Patient added successfully.");
+    updateStatistics();
     console.log(patientData);
 }
 
@@ -249,6 +250,7 @@ function searchPatients() {
             <td>${patient.firstName}</td>
             <td>${patient.lastName}</td>
             <td>${formatUKDate(patient.dateOfBirth)}</td>
+            <td>${calculateAge(patient.dateOfBirth)}</td>
             <td>${patient.height} cm</td>
             <td>${patient.weight} kg</td>
             <td>${patient.sex}</td>
@@ -276,6 +278,87 @@ function showAllPatients() {
 
     document.getElementById("searchInput").value = "";  
     displayPatients();
+}
+
+function updateStatistics() {
+
+    // Total number of patients
+    document.getElementById("totalPatients").textContent =
+        patients.length;
+
+    let totalMaleBMI = 0;
+    let maleCount = 0;
+
+    let totalFemaleBMI = 0;
+    let femaleCount = 0;
+
+    let underweightCount = 0;
+    let healthyCount = 0;
+    let overweightCount = 0;
+    let obeseCount = 0;
+
+    let female50Plus = 0;
+
+    patients.forEach(patient => {
+
+        // Average BMI by sex
+        if (patient.sex === "Male") {
+            totalMaleBMI +=Number(patient.bmi);
+            maleCount++;
+        }
+
+        if (patient.sex === "Female") {
+            totalFemaleBMI += Number(patient.bmi);
+            femaleCount++;
+        }
+
+        // BMI categories
+        if (patient.bmi < 18.5) {
+            underweightCount++;
+        }
+        else if (patient.bmi < 25) {
+            healthyCount++;
+        }
+        else if (patient.bmi < 30) {
+            overweightCount++;
+        }
+        else {
+            obeseCount++;
+        }
+
+        // Female patients aged 50+
+        if (
+            patient.sex === "Female" &&
+            calculateAge(patient.dateOfBirth) >= 50
+        ) {
+            female50Plus++;
+        }
+    });
+
+    document.getElementById("averageMaleBMI").textContent =
+        maleCount > 0
+            ? (totalMaleBMI / maleCount).toFixed(1)
+            : 0;
+
+    document.getElementById("averageFemaleBMI").textContent =
+        femaleCount > 0
+            ? (totalFemaleBMI / femaleCount).toFixed(1)
+            : 0;
+
+    document.getElementById("underweightCount").textContent =
+        underweightCount;
+
+    document.getElementById("healthyCount").textContent =
+        healthyCount;
+
+    document.getElementById("overweightCount").textContent =
+        overweightCount;
+
+    document.getElementById("obeseCount").textContent =
+        obeseCount;
+
+    document.getElementById("female50Plus").textContent =
+        female50Plus;
 }
 
 //Function to edit patient record
@@ -327,6 +410,7 @@ function editPatient(patientID) {
     document.querySelector(
         "#patientForm button[type='submit']"
     ).textContent = "Update Patient Record";
+    updateStatistics();
 }
 
 //Function to delete patient record
@@ -340,6 +424,7 @@ function deletePatient(patientID) {
         savePatientsToLocalStorage();
         displayPatients();
         alert("Patient record deleted successfully.");
+        updateStatistics();
     }
 }
 // Form submission
@@ -399,6 +484,7 @@ document.getElementById("patientForm").addEventListener("submit", function(event
         savePatientsToLocalStorage();
 
         displayPatients();
+        updateStatistics();
 
         alert("Patient details updated successfully.");
 
@@ -434,6 +520,7 @@ function loadPatientsFromLocalStorage() {
         const loadedPatients = JSON.parse(storedPatients);
 
     patients.push(...loadedPatients);
+    updateStatistics();
 
 //continue patientCounter
     patientCounter = patients.length + 1; 
