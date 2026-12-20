@@ -676,6 +676,17 @@ function editPatient(patientID) {
         "#patientForm button[type='submit']"
     ).textContent = "Update Patient Record";
 
+    // Scroll to the top of the Patient Registration Form
+    document.querySelector(".form-container").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+});
+
+// Place the cursor in the First Name field
+    document.getElementById("firstName").focus({
+    preventScroll: true
+});
+
 }
 
 //Function to delete patient record
