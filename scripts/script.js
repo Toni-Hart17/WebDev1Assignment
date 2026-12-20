@@ -13,6 +13,18 @@ function generatePatientID() {
 // Variable to track the patient being edited
 let editingPatientID = null; 
 
+// Store the selected sorting column
+let sortColumn = "";
+
+// Track ascending or descending order
+let sortAscending = true;
+
+// Store the selected filtering column
+let filterColumn = "";
+
+// Store the filtering value
+let filterValue = "";
+
 // Calculate age from date of birth
 function calculateAge(dateOfBirth) {
 
@@ -178,7 +190,92 @@ function displayPatients() {
 
     tableBody.innerHTML = "";
 
-    patients.forEach(patient => {
+    // Create a copy of the patient records
+let displayedPatients = [...patients];
+
+
+// FILTER PATIENT RECORDS
+if (filterColumn && filterValue) {
+
+    displayedPatients = displayedPatients.filter(patient => {
+
+        let value;
+
+        // Calculate age if filtering by age
+        if (filterColumn === "age") {
+
+            value = calculateAge(patient.dateOfBirth);
+
+        } else {
+
+            value = patient[filterColumn];
+        }
+
+        return String(value ?? "")
+            .toLowerCase()
+            .includes(filterValue);
+    });
+}
+
+
+// SORT PATIENT RECORDS
+if (sortColumn) {
+
+    displayedPatients.sort((a, b) => {
+
+        let valueA;
+        let valueB;
+
+        if (sortColumn === "age") {
+
+            valueA = calculateAge(a.dateOfBirth);
+            valueB = calculateAge(b.dateOfBirth);
+
+        } else {
+
+            valueA = a[sortColumn];
+            valueB = b[sortColumn];
+        }
+
+        // Sort numerical values
+        if (
+            sortColumn === "age" ||
+            sortColumn === "height" ||
+            sortColumn === "weight" ||
+            sortColumn === "bmi"
+        ) {
+
+            return sortAscending
+                ? Number(valueA) - Number(valueB)
+                : Number(valueB) - Number(valueA);
+        }
+
+        // Sort text values
+        valueA = String(valueA ?? "").toLowerCase();
+        valueB = String(valueB ?? "").toLowerCase();
+
+        return sortAscending
+            ? valueA.localeCompare(valueB)
+            : valueB.localeCompare(valueA);
+    });
+}
+
+
+// Display matching records
+if (displayedPatients.length === 0) {
+
+    tableBody.innerHTML = `
+        <tr>
+            <td colspan="14">
+                No matching patient records found.
+            </td>
+        </tr>
+    `;
+
+    return;
+}
+
+displayedPatients.forEach(patient => {
 
         tableBody.innerHTML += `
             <tr>
@@ -233,7 +330,7 @@ function searchPatients() {
 
         tableBody.innerHTML = `
             <tr>
-                <td colspan="13">
+                <td colspan="14">
                     No matching patient records found.
                 </td>
             </tr>
@@ -277,6 +374,58 @@ function searchPatients() {
 function showAllPatients() {
 
     document.getElementById("searchInput").value = "";  
+    displayPatients();
+}
+
+// Apply filter to patient records
+function applyFilter() {
+
+    // Get selected column
+    filterColumn =
+        document.getElementById("filterColumn").value;
+
+    // Get filter value
+    filterValue =
+        document.getElementById("filterValue")
+        .value.trim().toLowerCase();
+
+    // Update displayed records
+    displayPatients();
+}
+
+
+// Clear the filter
+function clearFilter() {
+
+    // Reset filtering variables
+    filterColumn = "";
+    filterValue = "";
+
+    // Clear input field
+    document.getElementById("filterValue").value = "";
+
+    // Display patient records
+    displayPatients();
+}
+
+// Sort patient records
+function sortPatients(column) {
+
+    // Reverse order if the same column is selected
+    if (sortColumn === column) {
+
+        sortAscending = !sortAscending;
+
+    } else {
+
+        // Set new sorting column
+        sortColumn = column;
+
+        // Start with ascending order
+        sortAscending = true;
+    }
+
+    // Refresh patient table
     displayPatients();
 }
 
@@ -544,5 +693,29 @@ loadPatientsFromLocalStorage();
 //    email: "w.adams@example.com",
 //    healthInformation: "N/A"
 //});
+
+// Enable sorting when a table heading is selected
+document.querySelectorAll("th[data-sort]").forEach(header => {
+
+    // Make heading keyboard accessible
+    header.tabIndex = 0;
+
+    // Sort when clicked
+    header.addEventListener("click", function() {
+
+        sortPatients(this.dataset.sort);
+    });
+
+    // Sort using keyboard
+    header.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter" || event.key === " ") {
+
+            event.preventDefault();
+
+            sortPatients(this.dataset.sort);
+        }
+    });
+});
 
 console.log(patients);

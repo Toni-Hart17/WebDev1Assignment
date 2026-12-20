@@ -96,6 +96,8 @@
             </form>
         </div>
 
+        <div class="dashboard-container">
+
         <div class="statistics-container">
             <h2>Patient Statistics</h2>
             <p>Total Patients: <span id="totalPatients">0</span></p>
@@ -107,6 +109,8 @@
              <p>Obese Patients: <span id="obeseCount">0</span></p>
              <p>Female Patients Aged 50+: <span id="female50Plus">0</span></p>
         </div>
+
+        <div class="dashboard-right">
 
         <div class="search-container">
 
@@ -122,7 +126,54 @@
                     
                 </div>
 
-        <div class="patient-table-container">
+            <div class="filter-container">
+
+    <h2>Filter Patient Records</h2>
+
+    <!-- Select which patient column to filter -->
+    <label for="filterColumn">Filter by Column:</label>
+
+    <select id="filterColumn">
+        <option value="patientID">Patient ID</option>
+        <option value="firstName">First Name</option>
+        <option value="lastName">Last Name</option>
+        <option value="dateOfBirth">Date of Birth</option>
+        <option value="age">Age</option>
+        <option value="height">Height</option>
+        <option value="weight">Weight</option>
+        <option value="sex">Sex</option>
+        <option value="mobile">Mobile</option>
+        <option value="email">Email</option>
+        <option value="healthInformation">Health Information</option>
+        <option value="bmi">BMI</option>
+        <option value="bmiCategory">BMI Category</option>
+    </select>
+
+    <!-- Enter the value to filter -->
+    <label for="filterValue">Filter Value:</label>
+
+    <input
+        type="text"
+        id="filterValue"
+        placeholder="Enter filter value">
+
+    <!-- Apply selected filter -->
+    <button type="button" onclick="applyFilter()">
+        Apply Filter
+    </button>
+
+    <!-- Clear selected filter -->
+    <button type="button" onclick="clearFilter()">
+        Clear Filter
+    </button>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="patient-table-container">
 
             <h2>Patient Records</h2>
 
@@ -130,19 +181,19 @@
 
                 <thead>
                     <tr>
-                        <th>Patient ID</th>
-                        <th>First Name</th>
-                        <th>Last Name</th>
-                        <th>Date of Birth</th>
-                        <th>Age</th>
-                        <th>Height</th>
-                        <th>Weight</th>
-                        <th>Sex</th>
-                        <th>Mobile</th>
-                        <th>Email</th>
-                        <th>Health Information</th>
-                        <th>BMI</th>
-                        <th>BMI Category</th>
+                        <th data-sort="patientID">Patient ID</th>
+                        <th data-sort="firstName">First Name</th>
+                        <th data-sort="lastName">Last Name</th>
+                        <th data-sort="dateOfBirth">Date of Birth</th>
+                        <th data-sort="age">Age</th>
+                        <th data-sort="height">Height</th>
+                        <th data-sort="weight">Weight</th>
+                        <th data-sort="sex">Sex</th>
+                        <th data-sort="mobile">Mobile</th>
+                        <th data-sort="email">Email</th>
+                        <th data-sort="healthInformation">Health Information</th>
+                        <th data-sort="bmi">BMI</th>
+                        <th data-sort="bmiCategory" >BMI Category</th>
                         <th>Modify/Delete Records</th>
                     </tr>
                 </thead>
