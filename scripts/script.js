@@ -3,11 +3,56 @@
 // Array to store patient records
 const patients = [];
 
-// Generate unique patient ID
-let patientCounter = 1;
+// Load the next patient ID number from Local Storage
+let patientCounter =
+    Number(localStorage.getItem("patientCounter")) || 1;
+
 
 function generatePatientID() {
-    return "P" + String(patientCounter++).padStart(4, "0");
+
+// Generate patient ID using current counter
+const patientID =
+   "P" + String(patientCounter).padStart(4, "0");
+
+// Increment counter for next patient
+     patientCounter++;
+
+// Save updated counter to Local Storage
+    localStorage.setItem(
+        "patientCounter",
+        patientCounter
+    );
+
+// Return generated patient ID
+    return patientID;
+}
+
+
+// Check patient ID counter against existing records to avoid duplicates
+
+function checkPatientCounter() {
+
+// Loop through all existing patient records
+    for (let i = 0; i < patients.length; i++) {
+
+// Get the numeric part of the patient ID
+ const idNumber = Number(
+      patients[i].patientID.replace("P", "")
+        );
+
+ // Check whether existing ID is greater than counter
+    if (idNumber >= patientCounter) {
+
+            // Set counter above the existing patient ID
+            patientCounter = idNumber + 1;
+        }
+    }
+
+// Save corrected counter to Local Storage
+    localStorage.setItem(
+        "patientCounter",
+        patientCounter
+    );
 }
 
 // Variable to track the patient being edited
@@ -109,6 +154,16 @@ function validatePatient(patient) {
         return "Mobile number must start with 07.";
     }
 
+    for (let i = 0; i < patient.mobile.length; i++) {
+
+    if (
+        patient.mobile[i] < "0" ||
+        patient.mobile[i] > "9"
+    ) {
+        return "Mobile number must contain digits only.";
+    }
+}
+
     // Email
     if (!patient.email.includes("@")) {
         return "Email address must contain @.";
@@ -119,6 +174,36 @@ function validatePatient(patient) {
     }
 
     return true;
+
+}
+
+    function checkDuplicatePatient(patientData) {
+
+    // Loop through all existing patient records
+    for (let i = 0; i < patients.length; i++) {
+
+        // Get the current patient from the array
+        const existingPatient = patients[i];
+
+        // Compare first name, last name and date of birth
+        if (
+            existingPatient.firstName.trim().toLowerCase() ===
+                patientData.firstName.trim().toLowerCase() &&
+
+            existingPatient.lastName.trim().toLowerCase() ===
+                patientData.lastName.trim().toLowerCase() &&
+
+            existingPatient.dateOfBirth ===
+                patientData.dateOfBirth
+        ) {
+
+            // Matching patient already exists
+            return true;
+        }
+    }
+
+    // No matching patient found
+    return false;
 }
 
 // Calculate BMI
@@ -154,33 +239,60 @@ function getBMICategory(bmi) {
 // Add patient function
 function addPatient(patientData) {
 
+    // Validate patient information
     const validation = validatePatient(patientData);
 
+    // Stop if validation fails
     if (validation !== true) {
         alert(validation);
-        return;
+        return false;
     }
 
+    // Check whether patient is already registered
+if (checkDuplicatePatient(patientData)) {
+
+    // Display duplicate warning
+    alert("This patient is already registered.");
+
+    //Clear form fields
+    document.getElementById("patientForm").reset();
+
+    // Stop registration
+    return false;
+}
+
+    // Generate unique patient ID
     patientData.patientID = generatePatientID();
 
+    // Calculate patient BMI
     patientData.bmi = calculateBMI(
         patientData.weight,
         patientData.height
     );
 
+    // Determine BMI category
     patientData.bmiCategory = getBMICategory(
         patientData.bmi
     );
 
+    // Add patient to array
     patients.push(patientData);
 
+    // Save patient records to Local Storage
     savePatientsToLocalStorage();
 
+    // Update patient records table
     displayPatients();
 
-    console.log("Patient added successfully.");
+    // Update patient statistics
     updateStatistics();
+
+    // Confirm successful registration
+    console.log("Patient registered successfully.");
     console.log(patientData);
+
+    // Return successful result
+    return true;
 }
 
 // Display patients in table
@@ -194,7 +306,7 @@ function displayPatients() {
 let displayedPatients = [...patients];
 
 
-// FILTER PATIENT RECORDS
+// Filter Patient Records
 if (filterColumn && filterValue) {
 
     displayedPatients = displayedPatients.filter(patient => {
@@ -218,7 +330,7 @@ if (filterColumn && filterValue) {
 }
 
 
-// SORT PATIENT RECORDS
+// Sort Patient Records
 if (sortColumn) {
 
     displayedPatients.sort((a, b) => {
@@ -264,10 +376,14 @@ if (sortColumn) {
 // Display matching records
 if (displayedPatients.length === 0) {
 
+    const message = patients.length === 0
+        ? "No patient records available."
+        : "No matching patient records found.";
+
     tableBody.innerHTML = `
         <tr>
             <td colspan="14">
-                No matching patient records found.
+                ${message}
             </td>
         </tr>
     `;
@@ -559,7 +675,7 @@ function editPatient(patientID) {
     document.querySelector(
         "#patientForm button[type='submit']"
     ).textContent = "Update Patient Record";
-    updateStatistics();
+
 }
 
 //Function to delete patient record
@@ -579,8 +695,10 @@ function deletePatient(patientID) {
 // Form submission
 document.getElementById("patientForm").addEventListener("submit", function(event) {
 
+    // Prevent the webpage from refreshing
     event.preventDefault();
 
+    // Collect patient details from the form
     const patient = {
         firstName: document.getElementById("firstName").value.trim(),
         lastName: document.getElementById("lastName").value.trim(),
@@ -593,21 +711,29 @@ document.getElementById("patientForm").addEventListener("submit", function(event
         healthInformation: document.getElementById("healthInformation").value.trim()
     };
 
-    // Update existing patient if in edit mode
+    //Update Existing Patient
     if (editingPatientID) {
 
+        // Validate updated information
         const validation = validatePatient(patient);
 
         if (validation !== true) {
-          alert(validation);
-          return;
-    }
+            alert(validation);
+            return;
+        }
 
-        const existingPatient =
-            patients.find(
-                p => p.patientID === editingPatientID
-            );
+        // Find the existing patient record
+        const existingPatient = patients.find(
+            p => p.patientID === editingPatientID
+        );
 
+        // Stop if patient cannot be found
+        if (!existingPatient) {
+            alert("Patient not found.");
+            return;
+        }
+
+        // Update patient information
         existingPatient.firstName = patient.firstName;
         existingPatient.lastName = patient.lastName;
         existingPatient.dateOfBirth = patient.dateOfBirth;
@@ -619,42 +745,55 @@ document.getElementById("patientForm").addEventListener("submit", function(event
         existingPatient.healthInformation = patient.healthInformation;
 
         // Recalculate BMI
-        existingPatient.bmi =
-            calculateBMI(
-                patient.weight,
-                patient.height
-            );
+        existingPatient.bmi = calculateBMI(
+            patient.weight,
+            patient.height
+        );
 
-        existingPatient.bmiCategory =
-            getBMICategory(
-                existingPatient.bmi
-            );
+        // Update BMI category
+        existingPatient.bmiCategory = getBMICategory(
+            existingPatient.bmi
+        );
 
+        // Save changes
         savePatientsToLocalStorage();
 
+        // Refresh table and statistics
         displayPatients();
         updateStatistics();
 
-        alert("Patient details updated successfully.");
+        // Clear form
+        this.reset();
 
-          this.reset();
-
-        // Exit edit mode
+        // Exit editing mode
         editingPatientID = null;
 
+        // Restore submit button text
         document.querySelector(
             "#patientForm button[type='submit']"
-        ).textContent =
-            "Submit Patient Registration";
+        ).textContent = "Submit Patient Registration";
+
+        // Display success message
+        alert("Patient details updated successfully.");
 
     } else {
 
-        // Create new patient
-        addPatient(patient);
+// Register New Patient
+        // Add patient and check whether successful
+        const patientAdded = addPatient(patient);
 
+        if (patientAdded === true) {
+
+            // Clear all registration form fields
+            this.reset();
+
+            // Display success message
+            alert("Patient registered successfully.");
+
+            return true;
+        }
     }
-
-  });
+});
 
 //Save Patients to localStorage
 function savePatientsToLocalStorage() {
@@ -668,13 +807,12 @@ function loadPatientsFromLocalStorage() {
 
         const loadedPatients = JSON.parse(storedPatients);
 
-    patients.push(...loadedPatients);
-    updateStatistics();
+        patients.push(...loadedPatients);
 
-//continue patientCounter
-    patientCounter = patients.length + 1; 
     }
+    checkPatientCounter();
     displayPatients();
+    updateStatistics();
 
 }
 
